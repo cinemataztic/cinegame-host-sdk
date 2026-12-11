@@ -1345,19 +1345,19 @@ namespace CineGame.SDK {
 		/// Get total amount of time since parent process started game executable (or since Unity Player initialized, if not applicable)
 		/// </summary>
         public static float GetTimeSinceBlockStart () {
-            return Time.realtimeSinceStartup + BlockStartTime;
+            return Time.timeSinceLevelLoad + BlockStartTime;
         }
 
         internal static string GetRegionProfanityUrl () {
             return CineGameMarket.GetProfanityAPI ();
         }
 
-        void OnApplicationQuit () {
+        void OnDestroy () {
             //Log error if communication with server was incomplete
             if (!GameEnded) {
-                Debug.LogError (">>> Application quitting before game ended!");
+                Debug.LogError (">>> SDK Instance destroyed before game ended!");
             } else if (!GameEndSentToServer && !IsStaticGameCode) {
-                Debug.LogError (">>> ERROR! Application quitting before API request completed. Winners may not have received their prices or credits.");
+                Debug.LogError (">>> ERROR! SDK Instance destroyed before API request completed. Winners may not have received their prices or credits.");
             }
             SmartfoxClient.Disconnect ();
             CineGameDCHP.Stop ();

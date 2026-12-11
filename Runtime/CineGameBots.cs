@@ -114,23 +114,23 @@ namespace CineGame.SDK {
         private void Update () {
 
             if (Input.GetKey(KeyCode.B) && Input.GetKeyDown(KeyCode.Alpha1)) {
-                SpawnBot (spawnImmediately: true);
+                SpawnBots (1);
             }
 
             if (Input.GetKey(KeyCode.B) && Input.GetKeyDown(KeyCode.Alpha2))
             {
-                for (int i = 0; i < 5; i++)
-                {
-                    SpawnBot(spawnImmediately: true);
-                }
+                SpawnBots (5);
             }
 
             if (Input.GetKey(KeyCode.B) && Input.GetKeyDown(KeyCode.Alpha3))
             {
-                for (int i = 0; i < 10; i++)
-                {
-                    SpawnBot(spawnImmediately: true);
+                SpawnBots (10);
                 }
+            }
+
+        public static void SpawnBots (int num) {
+            for (int i = 0; i < num; i++) {
+                instance.SpawnBot (spawnImmediately: true);
             }
         }
 
