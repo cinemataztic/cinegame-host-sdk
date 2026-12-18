@@ -766,12 +766,14 @@ namespace CineGame.SDK {
 		/// avatarID can be an internal avatar ID from options, or it can be an absolute url (typically a custom uploaded avatar or from Google Play)
         /// </summary>
         internal static void SetPlayerAvatar (int backendID, string avatarID) {
+            var isUrl = false;
             if (Uri.TryCreate (avatarID, UriKind.Absolute, out Uri uri)) {
                 //We only allow avatars hosted on cinemataztic.com or googleusercontent.com
                 if (!uri.Host.EndsWith (".cinemataztic.com") && !uri.Host.EndsWith (".googleusercontent.com")) {
                     Debug.LogWarning ($"Avatar from non-whitelisted domain {uri.Host}");
                     return;
                 }
+                isUrl = true;
             } else if (!AvatarOptions.TryGetValue (avatarID, out uri)) {
                 Debug.LogWarning ($"GameID {GameID} does not support avatarID={avatarID}");
                 return;
@@ -780,6 +782,7 @@ namespace CineGame.SDK {
             var startTime = Time.realtimeSinceStartup;
             instance.StartCoroutine (instance.E_DownloadPicture (uri.ToString (), (texture) => {
                 if (texture != null) {
+                    texture.name = isUrl ? Path.GetFileNameWithoutExtension (avatarID) : avatarID;
                     var timeElapsed = Time.realtimeSinceStartup - startTime;
                     Debug.Log ($"BackendID={backendID} avatar texture {texture.width}x{texture.height} downloaded in {timeElapsed:##.00}s: {uri}");
                     OnPlayerAvatarChanged?.Invoke (backendID, texture);
@@ -1024,7 +1027,9 @@ namespace CineGame.SDK {
         }
 
         internal static void API (string uri, string json, BackendCallback callback = null) {
+            if (Debug.isDebugBuild) {
             Debug.LogFormat ("POST {0} {1}", uri, json);
+            }
             var request = new UnityWebRequest (
                 CineGameMarket.GetAPI () + uri,
                 "POST",
